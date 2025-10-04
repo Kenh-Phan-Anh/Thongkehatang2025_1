@@ -1,0 +1,454 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Thống Kê Hạ Tầng Kỹ Thuật 2025 CĐ</title>
+  <style>
+    /* --- Reset & base --- */
+    :root{
+      --bg:#0f1724; --card:#0b1220; --muted:#94a3b8; --accent:#06b6d4; --success:#10b981; --danger:#ef4444; --glass: rgba(255,255,255,0.04);
+      --radius:14px; --glass-2: rgba(255,255,255,0.02);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%;margin:0;background:linear-gradient(180deg,#071028 0%, #071827 50%);color:#e6eef6}
+    a{color:var(--accent)}
+
+    /* layout */
+    .app{display:grid;grid-template-columns:320px 1fr;gap:20px;height:100vh;padding:24px}
+    .sidebar{background:linear-gradient(180deg,var(--card), #071226);border-radius:18px;padding:18px;box-shadow:0 6px 30px rgba(2,6,23,0.6);overflow:auto}
+    .main{padding:18px;border-radius:18px;background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));box-shadow:inset 0 1px 0 rgba(255,255,255,0.02)}
+
+    h1,h2{margin:0 0 12px 0}
+    .brand{display:flex;gap:12px;align-items:center}
+    .logo{width:48px;height:48px;border-radius:10px;background:linear-gradient(135deg,var(--accent),#7c3aed);display:flex;align-items:center;justify-content:center;font-weight:700}
+    .small{font-size:13px;color:var(--muted)}
+
+    .reports{margin-top:18px}
+    .report-item{padding:10px;border-radius:10px;margin-bottom:8px;background:var(--glass);display:flex;justify-content:space-between;align-items:center;cursor:pointer}
+    .report-item.active{outline:2px solid rgba(6,182,212,0.12);background:linear-gradient(90deg, rgba(6,182,212,0.04), transparent)}
+
+    .controls{display:flex;gap:8px;margin-top:12px}
+    .btn{background:var(--accent);border:none;padding:8px 10px;border-radius:10px;color:#052022;cursor:pointer;font-weight:600}
+    .btn.ghost{background:transparent;border:1px solid rgba(255,255,255,0.06);color:var(--muted)}
+    .btn.danger{background:var(--danger);color:white}
+
+    /* main content */
+    .toolbar{display:flex;gap:12px;align-items:center;justify-content:space-between}
+    .search{flex:1;margin-left:12px}
+    input[type=text],textarea,select{width:100%;padding:10px;border-radius:10px;border:1px solid rgba(255,255,255,0.03);background:transparent;color:inherit}
+    label{font-size:13px;color:var(--muted);margin-bottom:6px;display:block}
+
+    .grid{display:grid;grid-template-columns:1fr 420px;gap:18px;margin-top:18px}
+    .card{background:var(--glass);padding:14px;border-radius:14px;box-shadow:0 4px 24px rgba(2,6,23,0.6)}
+
+    .entries{max-height:62vh;overflow:auto}
+    .entry{display:flex;gap:12px;padding:10px;border-radius:10px;margin-bottom:10px;background:linear-gradient(180deg, rgba(255,255,255,0.01), transparent)}
+    .thumb{width:110px;height:80px;border-radius:8px;background:#041026;display:flex;align-items:center;justify-content:center;overflow:hidden}
+    .meta{flex:1}
+    .meta h3{margin:0 0 6px 0}
+    .meta .muted{font-size:12px;color:var(--muted)}
+
+    .uploads{display:flex;gap:8px;flex-wrap:wrap}
+    .upload-preview{width:80px;height:80px;border-radius:8px;overflow:hidden;background:#061022;display:flex;align-items:center;justify-content:center}
+    .small-btn{padding:6px 8px;border-radius:8px;border:1px solid rgba(255,255,255,0.03);background:transparent;color:var(--muted);cursor:pointer}
+
+    .footer{margin-top:12px;color:var(--muted);font-size:13px}
+
+    /* responsive */
+    @media (max-width:900px){.app{grid-template-columns:1fr; padding:12px}.grid{grid-template-columns:1fr}.sidebar{order:2}.main{order:1}}
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="logo">TK</div>
+        <div>
+          <h1>Thống Kê Hạ Tầng 2025 CĐ</h1>
+          <div class="small">Quản lý thống kê chiếu sáng &amp; báo cáo hiện trường</div>
+        </div>
+      </div>
+
+      <div style="margin-top:18px;display:flex;gap:8px;align-items:center">
+        <input id="reportName" type="text" placeholder="Tên bảng thống kê mới" style="flex:1;padding:10px;border-radius:10px;background:transparent;border:1px solid rgba(255,255,255,0.03);color:inherit">
+        <button class="btn" id="createReportBtn">Tạo</button>
+      </div>
+
+      <div class="reports" id="reportsList">
+        <!-- dynamic -->
+      </div>
+
+      <div style="margin-top:12px">
+        <div class="small">Sao lưu / Nhập dữ liệu</div>
+        <div class="controls" style="margin-top:8px">
+          <button class="btn ghost" id="exportJson">Xuất JSON</button>
+          <button class="btn ghost" id="importJsonBtn">Nhập JSON</button>
+        </div>
+        <input id="importJson" type="file" accept="application/json" style="display:none">
+        <div class="footer">Lưu bằng <strong>LocalStorage</strong>. Dữ liệu lưu trên trình duyệt. Bạn có thể sao lưu bằng JSON.</div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <div class="toolbar">
+        <div style="display:flex;align-items:center;gap:12px">
+          <h2 id="activeReportTitle">Chưa có bảng nào</h2>
+          <div class="small" id="reportCount"></div>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px">
+          <input id="search" type="text" placeholder="Tìm kiếm theo tên tuyến / nội dung / trạng thái" style="width:360px;padding:10px;border-radius:10px;background:transparent;border:1px solid rgba(255,255,255,0.03);color:inherit">
+          <button class="btn ghost" id="exportCsv">Xuất CSV</button>
+          <button class="btn ghost" id="downloadBackup">Tải bản sao</button>
+        </div>
+      </div>
+
+      <div class="grid">
+        <section>
+          <div class="card">
+            <h3>Thêm bản ghi mới</h3>
+            <div style="margin-top:12px">
+              <label>Tên tuyến đường</label>
+              <input id="fieldRoute" type="text" placeholder="VD: Quốc Lộ 50 - Ngã tư chợ Trạm">
+
+              <label style="margin-top:10px">Nội dung</label>
+              <textarea id="fieldContent" rows="3" placeholder="Mô tả hiện trạng / sự cố"></textarea>
+
+              <label style="margin-top:10px">Trạng thái / Kết quả</label>
+              <select id="fieldStatus">
+                <option value="Đang chờ xử lý">Đang chờ xử lý</option>
+                <option value="Đang xử lý">Đang xử lý</option>
+                <option value="Đã xử lý">Đã xử lý</option>
+                <option value="Không liên quan">Không liên quan</option>
+              </select>
+
+              <label style="margin-top:10px">Ngày giờ</label>
+              <input id="fieldDate" type="datetime-local">
+
+              <label style="margin-top:10px">Hình ảnh / Video (kéo thả hoặc chọn files)</label>
+              <div style="display:flex;gap:8px;align-items:center">
+                <input id="fieldFiles" type="file" multiple accept="image/*,video/*">
+                <button class="small-btn" id="clearFiles">Xóa</button>
+              </div>
+
+              <div class="uploads" id="previews" style="margin-top:10px"></div>
+
+              <div style="margin-top:12px;display:flex;gap:8px">
+                <button class="btn" id="addEntry">Lưu bản ghi</button>
+                <button class="btn ghost" id="resetForm">Reset</button>
+                <button class="btn danger" id="deleteAll">Xóa tất cả bản ghi</button>
+              </div>
+
+              <div class="small" style="margin-top:8px">Lưu bằng LocalStorage — không giới hạn MB tuy nhiên trình duyệt có giới hạn kích thước. Nên sao lưu JSON thường xuyên.</div>
+            </div>
+          </div>
+
+          <div class="card" style="margin-top:12px">
+            <h3>Danh sách bản ghi</h3>
+            <div class="entries" id="entriesList"></div>
+          </div>
+        </section>
+
+        <aside>
+          <div class="card">
+            <h3>Chi tiết bảng</h3>
+            <div style="margin-top:8px">
+              <div class="small">Mô tả: Danh sách các bản ghi chiếu sáng theo từng tuyến.</div>
+              <div style="margin-top:8px">
+                <label>Hiển thị theo trạng thái</label>
+                <select id="filterStatus">
+                  <option value="">Tất cả</option>
+                  <option value="Đang chờ xử lý">Đang chờ xử lý</option>
+                  <option value="Đang xử lý">Đang xử lý</option>
+                  <option value="Đã xử lý">Đã xử lý</option>
+                  <option value="Không liên quan">Không liên quan</option>
+                </select>
+              </div>
+              <div style="margin-top:8px">
+                <label>Sắp xếp theo</label>
+                <select id="sortBy">
+                  <option value="newest">Mới nhất</option>
+                  <option value="oldest">Cũ nhất</option>
+                  <option value="route">Tên tuyến A→Z</option>
+                </select>
+              </div>
+
+              <div style="margin-top:12px">
+                <button class="btn ghost" id="showStats">Thống kê nhanh</button>
+              </div>
+
+              <div style="margin-top:12px" id="quickStats"></div>
+            </div>
+          </div>
+
+          <div class="card" style="margin-top:12px">
+            <h3>Sao lưu / Xuất</h3>
+            <div style="margin-top:8px">
+              <button class="btn" id="exportCsv2">Xuất CSV (bản ghi hiện tại)</button>
+              <div style="margin-top:8px">Hoặc tải toàn bộ sao lưu (JSON) để chuyển sang thiết bị khác.</div>
+            </div>
+          </div>
+        </aside>
+      </div>
+
+    </main>
+  </div>
+
+  <script>
+    // --- Data structure ---
+    // localStorage key: TK_HT_CHIEUSANG_2025
+    const STORAGE_KEY = 'TK_HT_CHIEUSANG_2025_V1'
+
+    let state = {
+      reports: [], // [{id,name,createdAt,entries:[] }]
+      activeReportId: null
+    }
+
+    // --- Utilities ---
+    const uid = ()=>'r'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)
+
+    function loadState(){
+      try{
+        const raw = localStorage.getItem(STORAGE_KEY)
+        if(raw){ state = JSON.parse(raw) }
+      }catch(e){console.error(e)}
+    }
+    function saveState(){ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)) }
+
+    // --- Init DOM refs ---
+    const reportsList = document.getElementById('reportsList')
+    const createReportBtn = document.getElementById('createReportBtn')
+    const reportName = document.getElementById('reportName')
+    const activeReportTitle = document.getElementById('activeReportTitle')
+    const reportCount = document.getElementById('reportCount')
+
+    const fieldRoute = document.getElementById('fieldRoute')
+    const fieldContent = document.getElementById('fieldContent')
+    const fieldStatus = document.getElementById('fieldStatus')
+    const fieldDate = document.getElementById('fieldDate')
+    const fieldFiles = document.getElementById('fieldFiles')
+    const previews = document.getElementById('previews')
+    const addEntryBtn = document.getElementById('addEntry')
+    const resetFormBtn = document.getElementById('resetForm')
+    const entriesList = document.getElementById('entriesList')
+    const deleteAllBtn = document.getElementById('deleteAll')
+
+    const searchInput = document.getElementById('search')
+    const filterStatus = document.getElementById('filterStatus')
+    const sortBy = document.getElementById('sortBy')
+    const quickStats = document.getElementById('quickStats')
+
+    const exportJsonBtn = document.getElementById('exportJson')
+    const importJsonBtn = document.getElementById('importJsonBtn')
+    const importJsonInput = document.getElementById('importJson')
+    const exportCsvBtn = document.getElementById('exportCsv')
+    const exportCsvBtn2 = document.getElementById('exportCsv2')
+    const downloadBackup = document.getElementById('downloadBackup')
+
+    const clearFiles = document.getElementById('clearFiles')
+
+    // --- file handling: convert File to dataURL (image/video) ---
+    function fileToDataUrl(file){
+      return new Promise((res,rej)=>{
+        const reader = new FileReader()
+        reader.onload = ()=>res({name:file.name,type:file.type,data:reader.result})
+        reader.onerror = ()=>rej()
+        reader.readAsDataURL(file)
+      })
+    }
+
+    let stagedFiles = [] // array of {name,type,data}
+
+    fieldFiles.addEventListener('change', async(e)=>{
+      const files = Array.from(e.target.files)
+      for(const f of files){
+        try{ const obj = await fileToDataUrl(f); stagedFiles.push(obj) }catch(e){console.error(e)}
+      }
+      renderPreviews()
+      // clear input to allow re-selecting same files
+      fieldFiles.value = ''
+    })
+
+    clearFiles.addEventListener('click', ()=>{ stagedFiles=[]; renderPreviews() })
+
+    function renderPreviews(){
+      previews.innerHTML=''
+      for(const f of stagedFiles){
+        const el = document.createElement('div'); el.className='upload-preview'
+        if(f.type.startsWith('image')){ const img = document.createElement('img'); img.src=f.data; img.style.width='100%'; img.style.height='100%'; img.style.objectFit='cover'; el.appendChild(img) }
+        else{ const vid = document.createElement('video'); vid.src=f.data; vid.controls=true; vid.style.width='100%'; vid.style.height='100%'; vid.style.objectFit='cover'; el.appendChild(vid) }
+        previews.appendChild(el)
+      }
+    }
+
+    // --- Reports CRUD ---
+    function createReport(name){
+      const rep = {id:uid(),name:name||('Bảng '+(state.reports.length+1)),createdAt:new Date().toISOString(),entries:[]}
+      state.reports.unshift(rep)
+      state.activeReportId = rep.id
+      saveState(); renderReports(); renderActiveReport()
+    }
+
+    function deleteReport(id){
+      if(!confirm('Xác nhận xóa bảng thống kê này?')) return
+      state.reports = state.reports.filter(r=>r.id!==id)
+      if(state.activeReportId===id) state.activeReportId = state.reports[0]?.id || null
+      saveState(); renderReports(); renderActiveReport()
+    }
+
+    createReportBtn.addEventListener('click', ()=>{
+      const name = reportName.value.trim(); if(!name){ alert('Nhập tên bảng'); return }
+      createReport(name); reportName.value=''
+    })
+
+    // --- Entries ---
+    async function addEntry(){
+      if(!state.activeReportId){ alert('Chưa chọn bảng thống kê'); return }
+      const route = fieldRoute.value.trim(); const content = fieldContent.value.trim()
+      if(!route && !content){ alert('Nhập tên tuyến hoặc nội dung'); return }
+      const status = fieldStatus.value; const date = fieldDate.value || new Date().toISOString()
+      // store stagedFiles (dataURLs)
+      const filesCopy = stagedFiles.map(f=>({name:f.name,type:f.type,data:f.data}))
+      const entry = {id:uid(),route,content,status,date,files:filesCopy,createdAt:new Date().toISOString()}
+      const rep = state.reports.find(r=>r.id===state.activeReportId)
+      rep.entries.unshift(entry)
+      stagedFiles=[]; renderPreviews(); resetForm(); saveState(); renderEntries()
+    }
+
+    addEntryBtn.addEventListener('click', addEntry)
+    resetFormBtn.addEventListener('click', resetForm)
+    function resetForm(){ fieldRoute.value=''; fieldContent.value=''; fieldStatus.value='Đang chờ xử lý'; fieldDate.value=''; stagedFiles=[]; renderPreviews() }
+
+    deleteAllBtn.addEventListener('click', ()=>{
+      if(!state.activeReportId) return; if(!confirm('Xác nhận xóa tất cả bản ghi trong bảng?')) return
+      const rep = state.reports.find(r=>r.id===state.activeReportId); rep.entries = []; saveState(); renderEntries(); renderQuickStats()
+    })
+
+    // --- Render UI ---
+    function renderReports(){
+      reportsList.innerHTML=''
+      state.reports.forEach(r=>{
+        const el = document.createElement('div'); el.className='report-item'+(r.id===state.activeReportId? ' active':'')
+        el.innerHTML = `<div style="flex:1"><strong>${r.name}</strong><div class='small'>${r.entries.length} bản ghi • ${new Date(r.createdAt).toLocaleString()}</div></div><div style='display:flex;gap:6px;align-items:center'><button class='small-btn' data-id='${r.id}' data-action='open'>Mở</button><button class='small-btn' data-id='${r.id}' data-action='del'>X</button></div>`
+        reportsList.appendChild(el)
+      })
+      reportCount.textContent = `${state.reports.length} bảng`
+      // attach listeners
+      reportsList.querySelectorAll('button').forEach(b=>b.addEventListener('click', (e)=>{
+        const id = b.getAttribute('data-id'), act=b.getAttribute('data-action')
+        if(act==='open'){ state.activeReportId = id; saveState(); renderReports(); renderActiveReport() }
+        if(act==='del'){ deleteReport(id) }
+      }))
+    }
+
+    function renderActiveReport(){
+      const rep = state.reports.find(r=>r.id===state.activeReportId)
+      if(!rep){ activeReportTitle.textContent='Chưa có bảng nào'; entriesList.innerHTML=''; reportCount.textContent = `${state.reports.length} bảng`; return }
+      activeReportTitle.textContent = rep.name
+      renderEntries(); renderQuickStats()
+    }
+
+    function renderEntries(){
+      entriesList.innerHTML=''
+      const rep = state.reports.find(r=>r.id===state.activeReportId); if(!rep) return
+      // filter & search & sort
+      const q = searchInput.value.trim().toLowerCase()
+      let list = rep.entries.slice()
+      if(filterStatus.value) list = list.filter(en=>en.status===filterStatus.value)
+      if(q) list = list.filter(en=> (en.route||'').toLowerCase().includes(q) || (en.content||'').toLowerCase().includes(q) || (en.status||'').toLowerCase().includes(q))
+      if(sortBy.value==='newest') list.sort((a,b)=> new Date(b.createdAt)-new Date(a.createdAt))
+      if(sortBy.value==='oldest') list.sort((a,b)=> new Date(a.createdAt)-new Date(b.createdAt))
+      if(sortBy.value==='route') list.sort((a,b)=> (a.route||'').localeCompare(b.route||''))
+
+      if(list.length===0){ entriesList.innerHTML='<div class="small">Không có bản ghi</div>'; return }
+      list.forEach(en=>{
+        const el = document.createElement('div'); el.className='entry'
+        const thumb = document.createElement('div'); thumb.className='thumb'
+        if(en.files && en.files.length){
+          const f = en.files[0]
+          if(f.type.startsWith('image')){ const img=document.createElement('img'); img.src=f.data; img.style.width='100%'; img.style.height='100%'; img.style.objectFit='cover'; thumb.appendChild(img) }
+          else{ const vid=document.createElement('video'); vid.src=f.data; vid.controls=true; vid.style.width='100%'; vid.style.height='100%'; vid.style.objectFit='cover'; thumb.appendChild(vid) }
+        } else { thumb.innerHTML='<div class="small">No media</div>' }
+
+        const meta = document.createElement('div'); meta.className='meta'
+        meta.innerHTML = `<h3>${en.route || ' - '}</h3><div class='muted'>${new Date(en.date).toLocaleString()} • Trạng thái: <strong>${en.status}</strong></div><div style='margin-top:6px'>${en.content||''}</div>`
+
+        const actions = document.createElement('div'); actions.style.display='flex'; actions.style.flexDirection='column'; actions.style.gap='8px'
+        const btnView = document.createElement('button'); btnView.className='small-btn'; btnView.textContent='Mở chi tiết'
+        btnView.addEventListener('click', ()=>openDetail(en))
+        const btnDel = document.createElement('button'); btnDel.className='small-btn'; btnDel.textContent='Xóa'
+        btnDel.addEventListener('click', ()=>{ if(!confirm('Xóa bản ghi này?')) return; const rep=state.reports.find(r=>r.id===state.activeReportId); rep.entries = rep.entries.filter(x=>x.id!==en.id); saveState(); renderEntries(); renderQuickStats() })
+        actions.appendChild(btnView); actions.appendChild(btnDel)
+
+        el.appendChild(thumb); el.appendChild(meta); el.appendChild(actions)
+        entriesList.appendChild(el)
+      })
+    }
+
+    function openDetail(entry){
+      const detail = window.open('about:blank','_blank','width=900,height=700')
+      const html = `<!doctype html><html><head><meta charset="utf-8"><title>Chi tiết bản ghi</title><style>body{background:#061426;color:#e6eef6;font-family:Inter;padding:18px} img,video{max-width:100%;border-radius:8px} .meta{background:rgba(255,255,255,0.02);padding:12px;border-radius:10px}</style></head><body><h2>${entry.route||''}</h2><div class='meta'><div><strong>Trạng thái:</strong> ${entry.status}</div><div><strong>Ngày:</strong> ${new Date(entry.date).toLocaleString()}</div><div style='margin-top:8px'><strong>Nội dung:</strong><div>${entry.content||''}</div></div></div><div style='margin-top:12px'>${entry.files.map(f=> f.type.startsWith('image') ? `<img src="${f.data}">` : `<video controls src="${f.data}"></video>`).join('<hr style="margin:12px 0">')}</div></body></html>`
+      detail.document.write(html); detail.document.close()
+    }
+
+    // --- Stats ---
+    function renderQuickStats(){
+      const rep = state.reports.find(r=>r.id===state.activeReportId); if(!rep){ quickStats.innerHTML=''; return }
+      const total = rep.entries.length
+      const byStatus = rep.entries.reduce((acc,e)=>{ acc[e.status] = (acc[e.status]||0)+1; return acc },{})
+      quickStats.innerHTML = `<div class='small'>Tổng: <strong>${total}</strong></div>` + Object.keys(byStatus).map(k=>`<div class='small'>${k}: <strong>${byStatus[k]}</strong></div>`).join('')
+    }
+
+    document.getElementById('showStats').addEventListener('click', ()=>{
+      renderQuickStats(); alert('Xem thống kê nhanh ở khung bên phải.')
+    })
+
+    // --- Export / Import ---
+    exportJsonBtn.addEventListener('click', ()=>{
+      const data = JSON.stringify(state, null, 2)
+      const blob = new Blob([data], {type:'application/json'})
+      const url = URL.createObjectURL(blob)
+      const a = document.createElement('a'); a.href=url; a.download = 'backup_thongke_2025.json'; a.click()
+      URL.revokeObjectURL(url)
+    })
+
+    downloadBackup.addEventListener('click', ()=> exportJsonBtn.click())
+
+    importJsonBtn.addEventListener('click', ()=> importJsonInput.click())
+    importJsonInput.addEventListener('change', (e)=>{
+      const f = e.target.files[0]; if(!f) return; const reader=new FileReader(); reader.onload=()=>{
+        try{ const obj = JSON.parse(reader.result); if(obj.reports){ state = obj; saveState(); renderReports(); renderActiveReport(); alert('Nhập dữ liệu xong.')}else{ alert('File không hợp lệ') }}catch(err){alert('Lỗi đọc file')}
+      }; reader.readAsText(f)
+    })
+
+    // --- CSV export ---
+    function entriesToCsv(arr){
+      const rows = []
+      rows.push(['ID','Tên tuyến','Nội dung','Trạng thái','Ngày','Số file','CreatedAt'])
+      arr.forEach(e=> rows.push([e.id,e.route,e.content,e.status,new Date(e.date).toLocaleString(), (e.files||[]).length, new Date(e.createdAt).toLocaleString()]))
+      return rows.map(r=> r.map(c=> '"'+String(c||'').replace(/"/g,'""')+'"').join(',')).join('\n')
+    }
+    exportCsvBtn.addEventListener('click', ()=>{
+      const rep = state.reports.find(r=>r.id===state.activeReportId); if(!rep) return alert('Chưa chọn bảng')
+      const csv = entriesToCsv(rep.entries)
+      const blob = new Blob([csv], {type:'text/csv'}); const url = URL.createObjectURL(blob); const a=document.createElement('a'); a.href=url; a.download = (rep.name||'report')+'.csv'; a.click(); URL.revokeObjectURL(url)
+    })
+    exportCsvBtn2.addEventListener('click', ()=> exportCsvBtn.click())
+
+    // --- Search, filter, sort events ---
+    searchInput.addEventListener('input', renderEntries)
+    filterStatus.addEventListener('change', renderEntries)
+    sortBy.addEventListener('change', renderEntries)
+
+    // --- Load on start ---
+    loadState(); if(state.reports.length===0){ createReport('Bảng mẫu 1') }
+    renderReports(); renderActiveReport()
+
+    // --- helpful tips in console ---
+    console.log('App TK Hạ tầng 2025 sẵn sàng. LocalStorage key:', STORAGE_KEY)
+  </script>
+</body>
+</html>
+
+    
